@@ -1,0 +1,227 @@
+{
+  "name": "Data Prospek",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Formulir Pertanyaan Layanan",
+        "formDescription": "Silakan isi data Anda, tim kami akan segera menghubungi.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Nama"
+            },
+            {
+              "fieldLabel": "Kebutuhan"
+            },
+            {
+              "fieldLabel": "Nomor WA",
+              "fieldType": "textarea"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.7,
+      "position": [
+        0,
+        0
+      ],
+      "id": "06daeb00-dca3-47b6-b0db-98fc163185bc",
+      "name": "1. Form Prospek",
+      "webhookId": "fe8cc36a-426a-4690-aa23-4d972710ca2a"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "65a51f4c-7406-4f1d-86d9-ea2cc2278c30",
+              "name": "=Tanggal",
+              "value": "={{ $now.format('dd/MM/yyyy HH:mm') }}",
+              "type": "string"
+            },
+            {
+              "id": "714fdb7b-7d8b-4bf6-a3db-bfef0d6283c0",
+              "name": "=Nama",
+              "value": "={{ $json.Nama.trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "8dd5d018-7bf9-42f5-8869-437cb59f881a",
+              "name": "=Nomor WA",
+              "value": "={{ $json['Nomor WA'].replace(/^0/, '62').replace(/\\D/g, '') }}",
+              "type": "string"
+            },
+            {
+              "id": "85f0cd43-2391-49fb-ae6a-480ba559e95d",
+              "name": "=Kebutuhan",
+              "value": "={{ $json.Kebutuhan }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "ccf2bbac-969b-49a1-9817-3565df775aa7",
+      "name": "2. Format Data & WA"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "19RFQmaU0WvKScZNv3SVw85KT37mO6lwZtqVDyRAi8w0",
+          "mode": "list",
+          "cachedResultName": "Data Prospek n8n",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/19RFQmaU0WvKScZNv3SVw85KT37mO6lwZtqVDyRAi8w0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/19RFQmaU0WvKScZNv3SVw85KT37mO6lwZtqVDyRAi8w0/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Tanggal",
+              "displayName": "Tanggal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Nama",
+              "displayName": "Nama",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Nomor WA",
+              "displayName": "Nomor WA",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Kebutuhan",
+              "displayName": "Kebutuhan",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        448,
+        0
+      ],
+      "id": "13ec8289-ebbd-48e6-95c3-34bb22e79c08",
+      "name": "3. Simpan ke Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "NiENa30GlyMgRszB",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "910993737",
+        "text": "=Prospek Baru Masuk!  Nama: {{ $('2. Format Data & WA').item.json.Nama }} Kebutuhan: {{ $('2. Format Data & WA').item.json.Kebutuhan }} Waktu: {{ $('2. Format Data & WA').item.json.Tanggal }}  Chat WA: https://wa.me/{{ $('2. Format Data & WA').item.json['Nomor WA'] }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        672,
+        0
+      ],
+      "id": "ef203f47-80ad-4edb-b599-6f56c68b4007",
+      "name": "4. Notif Telegram",
+      "webhookId": "a423e4ca-e2fb-445e-b1ff-79334ebb19d3",
+      "credentials": {
+        "telegramApi": {
+          "id": "VdbXQ6vGDCZ2Yrrz",
+          "name": "Telegram account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "1. Form Prospek": {
+      "main": [
+        [
+          {
+            "node": "2. Format Data & WA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2. Format Data & WA": {
+      "main": [
+        [
+          {
+            "node": "3. Simpan ke Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3. Simpan ke Sheets": {
+      "main": [
+        [
+          {
+            "node": "4. Notif Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "da18286f-dc35-49a9-8785-364531f6df79",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2f3615f12f78cbaf14f83d6f894d51de8d53addbf495f187225fa932cbc62416"
+  },
+  "nodeGroups": [],
+  "id": "psbOJPh2rSpFTCob",
+  "tags": []
+}
